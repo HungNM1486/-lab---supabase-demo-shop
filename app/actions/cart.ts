@@ -22,14 +22,23 @@ export async function addToCartAction(productId: number) {
     .maybeSingle()
 
   if (existing) {
-    await supabase
+    const { error } = await supabase
       .from('cart_items')
       .update({ quantity: existing.quantity + 1 })
       .eq('id', existing.id)
+      .eq('customer_id', user.id)
+
+    if (error) {
+      redirect(`/cart?error=${encodeURIComponent(error.message)}`)
+    }
   } else {
-    await supabase
+    const { error } = await supabase
       .from('cart_items')
       .insert({ customer_id: user.id, product_id: productId, quantity: 1 })
+
+    if (error) {
+      redirect(`/cart?error=${encodeURIComponent(error.message)}`)
+    }
   }
 
   revalidatePath('/cart')
@@ -37,11 +46,34 @@ export async function addToCartAction(productId: number) {
 
 export async function updateCartItemAction(cartItemId: number, quantity: number) {
   const supabase = createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+
+  if (!user) {
+    redirect('/login')
+  }
 
   if (quantity <= 0) {
-    await supabase.from('cart_items').delete().eq('id', cartItemId)
+    const { error } = await supabase
+      .from('cart_items')
+      .delete()
+      .eq('id', cartItemId)
+      .eq('customer_id', user.id)
+
+    if (error) {
+      redirect(`/cart?error=${encodeURIComponent(error.message)}`)
+    }
   } else {
-    await supabase.from('cart_items').update({ quantity }).eq('id', cartItemId)
+    const { error } = await supabase
+      .from('cart_items')
+      .update({ quantity })
+      .eq('id', cartItemId)
+      .eq('customer_id', user.id)
+
+    if (error) {
+      redirect(`/cart?error=${encodeURIComponent(error.message)}`)
+    }
   }
 
   revalidatePath('/cart')
@@ -49,6 +81,23 @@ export async function updateCartItemAction(cartItemId: number, quantity: number)
 
 export async function removeCartItemAction(cartItemId: number) {
   const supabase = createClient()
-  await supabase.from('cart_items').delete().eq('id', cartItemId)
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+
+  if (!user) {
+    redirect('/login')
+  }
+
+  const { error } = await supabase
+    .from('cart_items')
+    .delete()
+    .eq('id', cartItemId)
+    .eq('customer_id', user.id)
+
+  if (error) {
+    redirect(`/cart?error=${encodeURIComponent(error.message)}`)
+  }
+
   revalidatePath('/cart')
 }

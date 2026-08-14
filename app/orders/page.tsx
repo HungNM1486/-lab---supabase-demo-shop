@@ -1,4 +1,18 @@
+import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
+
+type OrderRow = {
+  id: number
+  status: string
+  total: number
+  created_at: string
+  order_items: {
+    id: number
+    quantity: number
+    unit_price: number
+    product: { name: string }
+  }[]
+}
 
 export default async function OrdersPage() {
   const supabase = createClient()
@@ -6,13 +20,18 @@ export default async function OrdersPage() {
     data: { user },
   } = await supabase.auth.getUser()
 
+  if (!user) {
+    redirect('/login')
+  }
+
   const { data: orders } = await supabase
     .from('orders')
     .select(
       'id, status, total, created_at, order_items(id, quantity, unit_price, product:products(name))'
     )
-    .eq('customer_id', user!.id)
+    .eq('customer_id', user.id)
     .order('created_at', { ascending: false })
+    .returns<OrderRow[]>()
 
   return (
     <main className="mx-auto max-w-2xl p-6">

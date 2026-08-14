@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
 import { addToCartAction } from '@/app/actions/cart'
+import SubmitButton from '@/app/components/SubmitButton'
 
 export default async function HomePage() {
   const supabase = createClient()
@@ -23,12 +24,12 @@ export default async function HomePage() {
               Còn {product.stock} sản phẩm
             </p>
             <form action={addToCartAction.bind(null, product.id)}>
-              <button
-                type="submit"
+              <SubmitButton
+                pendingText="Đang thêm..."
                 className="mt-3 w-full rounded bg-black px-3 py-2 text-sm text-white"
               >
                 Thêm vào giỏ
-              </button>
+              </SubmitButton>
             </form>
           </div>
         ))}

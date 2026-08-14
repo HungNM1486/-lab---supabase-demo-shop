@@ -16,7 +16,7 @@ using (auth.uid() = customer_id)
 with check (auth.uid() = customer_id);
 
 -- Checkout: gộp cart_items thành 1 order + order_items, xoá cart, atomic.
-create function public.checkout()
+create or replace function public.checkout()
 returns bigint
 language plpgsql
 security definer
@@ -26,6 +26,12 @@ declare
   v_order_id bigint;
   v_total numeric(10,2);
 begin
+  -- Lock the customer's cart rows first so a concurrent checkout() call
+  -- blocks until this transaction commits (and then finds an empty cart,
+  -- safely hitting the "Cart is empty" exception below) instead of racing
+  -- to both read the same cart and create duplicate orders.
+  perform 1 from cart_items where customer_id = v_customer_id for update;
+
   select coalesce(sum(p.price * c.quantity), 0) into v_total
   from cart_items c join products p on p.id = c.product_id
   where c.customer_id = v_customer_id;

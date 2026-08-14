@@ -1,6 +1,14 @@
+import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { updateCartItemAction, removeCartItemAction } from '@/app/actions/cart'
 import { checkoutAction } from '@/app/actions/checkout'
+import SubmitButton from '@/app/components/SubmitButton'
+
+type CartItemRow = {
+  id: number
+  quantity: number
+  product: { id: number; name: string; price: number }
+}
 
 export default async function CartPage({
   searchParams,
@@ -12,11 +20,16 @@ export default async function CartPage({
     data: { user },
   } = await supabase.auth.getUser()
 
+  if (!user) {
+    redirect('/login')
+  }
+
   const { data: items } = await supabase
     .from('cart_items')
     .select('id, quantity, product:products(id, name, price)')
-    .eq('customer_id', user!.id)
+    .eq('customer_id', user.id)
     .order('id')
+    .returns<CartItemRow[]>()
 
   if (!items || items.length === 0) {
     return (
@@ -54,22 +67,22 @@ export default async function CartPage({
               <form
                 action={updateCartItemAction.bind(null, item.id, item.quantity - 1)}
               >
-                <button type="submit" className="rounded border px-2">
+                <SubmitButton pendingText="Đang xử lý..." className="rounded border px-2">
                   -
-                </button>
+                </SubmitButton>
               </form>
               <span>{item.quantity}</span>
               <form
                 action={updateCartItemAction.bind(null, item.id, item.quantity + 1)}
               >
-                <button type="submit" className="rounded border px-2">
+                <SubmitButton pendingText="Đang xử lý..." className="rounded border px-2">
                   +
-                </button>
+                </SubmitButton>
               </form>
               <form action={removeCartItemAction.bind(null, item.id)}>
-                <button type="submit" className="text-sm text-red-600">
+                <SubmitButton pendingText="Đang xoá..." className="text-sm text-red-600">
                   Xoá
-                </button>
+                </SubmitButton>
               </form>
             </div>
           </li>
@@ -78,9 +91,12 @@ export default async function CartPage({
       <div className="mt-4 flex items-center justify-between">
         <p className="text-lg font-bold">Tổng: {total.toLocaleString('vi-VN')}₫</p>
         <form action={checkoutAction}>
-          <button type="submit" className="rounded bg-black px-4 py-2 text-white">
+          <SubmitButton
+            pendingText="Đang đặt hàng..."
+            className="rounded bg-black px-4 py-2 text-white"
+          >
             Đặt hàng
-          </button>
+          </SubmitButton>
         </form>
       </div>
     </main>
