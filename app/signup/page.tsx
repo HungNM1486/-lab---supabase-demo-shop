@@ -12,7 +12,7 @@ function SubmitButton() {
     <button
       type="submit"
       disabled={pending}
-      className="w-full rounded bg-black px-4 py-2 text-white disabled:opacity-50"
+      className="mt-2 w-full bg-than py-3 font-mono text-xs uppercase tracking-wider text-nga transition hover:bg-cham disabled:opacity-50"
     >
       {pending ? 'Đang đăng ký...' : 'Đăng ký'}
     </button>
@@ -23,22 +23,22 @@ export default function SignupPage() {
   const [state, formAction] = useFormState(signUpAction, initialState)
 
   return (
-    <main className="mx-auto max-w-sm p-6">
-      <h1 className="mb-4 text-2xl font-bold">Đăng ký</h1>
-      <form action={formAction} className="space-y-3">
+    <main className="mx-auto max-w-sm px-6 py-24">
+      <h1 className="font-display text-3xl italic">Đăng ký</h1>
+      <form action={formAction} className="mt-8 space-y-5">
         <input
           name="fullName"
           type="text"
           placeholder="Họ tên"
           required
-          className="w-full rounded border px-3 py-2"
+          className="stitch border-b w-full bg-transparent py-2 placeholder-dat outline-none focus:border-cham"
         />
         <input
           name="email"
           type="email"
           placeholder="Email"
           required
-          className="w-full rounded border px-3 py-2"
+          className="stitch border-b w-full bg-transparent py-2 placeholder-dat outline-none focus:border-cham"
         />
         <input
           name="password"
@@ -46,14 +46,16 @@ export default function SignupPage() {
           placeholder="Mật khẩu"
           required
           minLength={6}
-          className="w-full rounded border px-3 py-2"
+          className="stitch border-b w-full bg-transparent py-2 placeholder-dat outline-none focus:border-cham"
         />
-        {state.error && <p className="text-sm text-red-600">{state.error}</p>}
+        {state.error && (
+          <p className="font-mono text-sm text-cham">{state.error}</p>
+        )}
         <SubmitButton />
       </form>
-      <p className="mt-4 text-sm">
+      <p className="mt-6 font-mono text-xs text-dat">
         Đã có tài khoản?{' '}
-        <Link href="/login" className="underline">
+        <Link href="/login" className="text-than underline">
           Đăng nhập
         </Link>
       </p>

@@ -33,12 +33,12 @@ export default async function CartPage({
 
   if (!items || items.length === 0) {
     return (
-      <main className="mx-auto max-w-2xl p-6">
-        <h1 className="mb-4 text-2xl font-bold">Giỏ hàng</h1>
+      <main className="mx-auto max-w-2xl px-6 py-16">
+        <h1 className="font-display text-3xl italic">Giỏ hàng</h1>
         {searchParams.error && (
-          <p className="mb-4 text-sm text-red-600">{searchParams.error}</p>
+          <p className="mt-4 font-mono text-sm text-cham">{searchParams.error}</p>
         )}
-        <p>Giỏ hàng trống.</p>
+        <p className="mt-6 text-dat">Giỏ hàng trống.</p>
       </main>
     )
   }
@@ -49,38 +49,41 @@ export default async function CartPage({
   )
 
   return (
-    <main className="mx-auto max-w-2xl p-6">
-      <h1 className="mb-4 text-2xl font-bold">Giỏ hàng</h1>
+    <main className="mx-auto max-w-2xl px-6 py-16">
+      <h1 className="font-display text-3xl italic">Giỏ hàng</h1>
       {searchParams.error && (
-        <p className="mb-4 text-sm text-red-600">{searchParams.error}</p>
+        <p className="mt-4 font-mono text-sm text-cham">{searchParams.error}</p>
       )}
-      <ul className="divide-y">
+      <ul className="stitch border-t mt-8">
         {items.map((item) => (
-          <li key={item.id} className="flex items-center justify-between py-3">
+          <li key={item.id} className="stitch border-b flex items-center justify-between py-5">
             <div>
-              <p className="font-medium">{item.product.name}</p>
-              <p className="text-sm text-gray-600">
-                {item.product.price.toLocaleString('vi-VN')}₫ x {item.quantity}
+              <p className="font-display text-lg italic">{item.product.name}</p>
+              <p className="mt-1 font-mono text-xs text-dat">
+                {item.product.price.toLocaleString('vi-VN')}₫ × {item.quantity}
               </p>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-3 font-mono text-sm">
               <form
                 action={updateCartItemAction.bind(null, item.id, item.quantity - 1)}
               >
-                <SubmitButton pendingText="Đang xử lý..." className="rounded border px-2">
-                  -
+                <SubmitButton pendingText="…" className="stitch border px-3 py-1 hover:text-cham">
+                  −
                 </SubmitButton>
               </form>
-              <span>{item.quantity}</span>
+              <span className="w-4 text-center">{item.quantity}</span>
               <form
                 action={updateCartItemAction.bind(null, item.id, item.quantity + 1)}
               >
-                <SubmitButton pendingText="Đang xử lý..." className="rounded border px-2">
+                <SubmitButton pendingText="…" className="stitch border px-3 py-1 hover:text-cham">
                   +
                 </SubmitButton>
               </form>
               <form action={removeCartItemAction.bind(null, item.id)}>
-                <SubmitButton pendingText="Đang xoá..." className="text-sm text-red-600">
+                <SubmitButton
+                  pendingText="Đang xoá..."
+                  className="ml-2 text-xs uppercase tracking-wider text-dat hover:text-cham"
+                >
                   Xoá
                 </SubmitButton>
               </form>
@@ -88,12 +91,14 @@ export default async function CartPage({
           </li>
         ))}
       </ul>
-      <div className="mt-4 flex items-center justify-between">
-        <p className="text-lg font-bold">Tổng: {total.toLocaleString('vi-VN')}₫</p>
+      <div className="mt-8 flex items-center justify-between">
+        <p className="font-mono text-lg">
+          Tổng <span className="text-cham">{total.toLocaleString('vi-VN')}₫</span>
+        </p>
         <form action={checkoutAction}>
           <SubmitButton
             pendingText="Đang đặt hàng..."
-            className="rounded bg-black px-4 py-2 text-white"
+            className="bg-than px-8 py-3 font-mono text-xs uppercase tracking-wider text-nga transition hover:bg-cham"
           >
             Đặt hàng
           </SubmitButton>
