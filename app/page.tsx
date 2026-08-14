@@ -30,16 +30,16 @@ export default async function HomePage() {
           {products?.map((product) => (
             <div key={product.id}>
               <Link href={`/products/${product.id}`}>
-                <div className="stitch flex aspect-[4/5] items-center justify-center border bg-than px-6 text-center">
+                <div className="stitch relative aspect-[4/5] overflow-hidden border bg-than">
                   {product.image_url ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={product.image_url}
                       alt={product.name}
-                      className="h-full w-full object-cover"
+                      className="absolute inset-0 h-full w-full object-cover"
                     />
                   ) : (
-                    <span className="font-mono text-sm uppercase tracking-[0.2em] text-nga">
+                    <span className="absolute inset-0 flex items-center justify-center px-6 text-center font-mono text-sm uppercase tracking-[0.2em] text-nga">
                       {product.name}
                     </span>
                   )}
