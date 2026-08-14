@@ -34,3 +34,21 @@ export async function addToCartAction(productId: number) {
 
   revalidatePath('/cart')
 }
+
+export async function updateCartItemAction(cartItemId: number, quantity: number) {
+  const supabase = createClient()
+
+  if (quantity <= 0) {
+    await supabase.from('cart_items').delete().eq('id', cartItemId)
+  } else {
+    await supabase.from('cart_items').update({ quantity }).eq('id', cartItemId)
+  }
+
+  revalidatePath('/cart')
+}
+
+export async function removeCartItemAction(cartItemId: number) {
+  const supabase = createClient()
+  await supabase.from('cart_items').delete().eq('id', cartItemId)
+  revalidatePath('/cart')
+}
