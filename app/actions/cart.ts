@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 
-export async function addToCartAction(productId: number) {
+export async function addToCartAction(productId: number, quantity: number) {
   const supabase = createClient()
   const {
     data: { user },
@@ -24,7 +24,7 @@ export async function addToCartAction(productId: number) {
   if (existing) {
     const { error } = await supabase
       .from('cart_items')
-      .update({ quantity: existing.quantity + 1 })
+      .update({ quantity: existing.quantity + quantity })
       .eq('id', existing.id)
       .eq('customer_id', user.id)
 
@@ -34,7 +34,7 @@ export async function addToCartAction(productId: number) {
   } else {
     const { error } = await supabase
       .from('cart_items')
-      .insert({ customer_id: user.id, product_id: productId, quantity: 1 })
+      .insert({ customer_id: user.id, product_id: productId, quantity })
 
     if (error) {
       redirect(`/cart?error=${encodeURIComponent(error.message)}`)

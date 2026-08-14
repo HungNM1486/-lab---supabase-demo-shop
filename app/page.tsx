@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
 import { addToCartAction } from '@/app/actions/cart'
 import SubmitButton from '@/app/components/SubmitButton'
@@ -28,13 +29,28 @@ export default async function HomePage() {
         <div className="grid grid-cols-1 gap-x-8 gap-y-14 sm:grid-cols-2 md:grid-cols-3">
           {products?.map((product) => (
             <div key={product.id}>
-              <div className="stitch flex aspect-[4/5] items-center justify-center border bg-than px-6 text-center">
-                <span className="font-mono text-sm uppercase tracking-[0.2em] text-nga">
-                  {product.name}
-                </span>
-              </div>
+              <Link href={`/products/${product.id}`}>
+                <div className="stitch flex aspect-[4/5] items-center justify-center border bg-than px-6 text-center">
+                  {product.image_url ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={product.image_url}
+                      alt={product.name}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <span className="font-mono text-sm uppercase tracking-[0.2em] text-nga">
+                      {product.name}
+                    </span>
+                  )}
+                </div>
+              </Link>
               <div className="mt-4">
-                <h2 className="font-display text-lg italic">{product.name}</h2>
+                <Link href={`/products/${product.id}`}>
+                  <h2 className="font-display text-lg italic hover:text-cham">
+                    {product.name}
+                  </h2>
+                </Link>
                 <p className="mt-1 text-sm text-dat">{product.description}</p>
                 <div className="mt-3 flex items-baseline justify-between">
                   <span className="font-mono text-base text-cham">
@@ -44,7 +60,7 @@ export default async function HomePage() {
                     Còn {product.stock}
                   </span>
                 </div>
-                <form action={addToCartAction.bind(null, product.id)}>
+                <form action={addToCartAction.bind(null, product.id, 1)}>
                   <SubmitButton
                     pendingText="Đang thêm..."
                     className="stitch border-t mt-4 w-full py-3 text-left font-mono text-xs uppercase tracking-wider text-than transition hover:text-cham"
